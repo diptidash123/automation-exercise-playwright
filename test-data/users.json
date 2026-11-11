@@ -1,0 +1,27 @@
+{
+    "validUser": 
+    {
+        "name": "Avery Kimriye",
+        "email": "avery.kimriye.qa2026233@example.com",
+        "password": "AveryKim#2026",
+        "title": "Mr",
+        "birth_date": "15",
+        "birth_month": "January",
+        "birth_year": "1998",
+        "firstname": "Avery",
+        "lastname": "Kimriye",
+        "company": "QA Automation Solutions",
+        "address1": "123 Test Street",
+        "address2": "Near City Center",
+        "country": "India",
+        "zipcode": "751001",
+        "state": "Odisha",
+        "city": "Bhubaneswar",
+        "mobile_number": "9876543210"
+    },
+"invalidUser": 
+{
+    "email": "avery.kimriye.qa20262677733@example.com",
+    "password": "Test12345@"
+}
+}

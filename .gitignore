@@ -1,0 +1,26 @@
+
+# Dependencies
+node_modules/
+
+# Playwright reports and artifacts
+playwright-report/
+test-results/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Browser and tool caches
+playwright/.cache/
+storage-state/
+
+# Operating system files
+.DS_Store
+__MACOSX/
+
+# Logs
+*.log
+
+# Temporary files
+*.tmp
