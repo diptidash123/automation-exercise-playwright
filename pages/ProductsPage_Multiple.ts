@@ -25,7 +25,31 @@ export class ProductsMultiple {
 
     // Utilization: open the products listing using its navigation link.
     async openProductsPage(): Promise<void> {
-        await this.productsLink.click();
+        const queueFullNotice = this.page.getByRole('heading', {
+            name: 'This website is under heavy load (queue full)'
+        });
+
+        for (let attempt = 0; attempt < 3; attempt++) {
+            if (await queueFullNotice.isVisible()) {
+                if (attempt === 2) {
+                    break;
+                }
+
+                await this.page.waitForTimeout(2000);
+                await this.page.goto('/');
+                continue;
+            }
+
+            await this.productsLink.click();
+
+            if (!(await queueFullNotice.isVisible())) {
+                return;
+            }
+        }
+
+        throw new Error(
+            'Could not open the products page because the application returned its queue-full page after 3 attempts.'
+        );
     }
 
     // Utilization: enter a product name and submit the search form.

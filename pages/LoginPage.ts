@@ -59,9 +59,44 @@ export class LoginPage
     // Utilization: perform the full login action by filling credentials and submitting.
     async login(email: string,password: string): Promise<void> 
     {
+        const queueFullNotice = this.page.getByRole('heading', {
+            name: 'This website is under heavy load (queue full)'
+        });
+        const loggedInLink = this.page.getByRole('link', { name: /Logout/i });
+        const signupLoginLink = this.page.getByRole('link', { name: 'Signup / Login' });
 
-        await this.enterLoginCredentials(email, password);
-        await this.clickLogin();
+        for (let attempt = 0; attempt < 3; attempt++) {
+            if (await queueFullNotice.isVisible()) {
+                if (attempt === 2) {
+                    break;
+                }
+
+                await this.page.waitForTimeout(2000);
+                await this.page.goto('/');
+
+                if (await queueFullNotice.isVisible()) {
+                    continue;
+                }
+
+                if (await loggedInLink.isVisible()) {
+                    return;
+                }
+
+                await signupLoginLink.click();
+                await this.loginHeading.waitFor({ state: 'visible' });
+            }
+
+            await this.enterLoginCredentials(email, password);
+            await this.clickLogin();
+
+            if (!(await queueFullNotice.isVisible())) {
+                return;
+            }
+        }
+
+        throw new Error(
+            'Login could not complete because the application returned its queue-full page after 3 attempts.'
+        );
     }
 
     // Utilization: read and return the invalid-credentials message text, if available.

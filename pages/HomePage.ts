@@ -26,7 +26,31 @@ export class HomePage
     // Utilization: click the reusable Signup / Login link locator.
     async openSignupLogin(): Promise<void> 
     {
-        await this.signupLoginLink.click();
+        const queueFullNotice = this.page.getByRole('heading', {
+            name: 'This website is under heavy load (queue full)'
+        });
+
+        for (let attempt = 0; attempt < 3; attempt++) {
+            if (await queueFullNotice.isVisible()) {
+                if (attempt === 2) {
+                    break;
+                }
+
+                await this.page.waitForTimeout(2000);
+                await this.page.goto('/');
+                continue;
+            }
+
+            await this.signupLoginLink.click();
+
+            if (!(await queueFullNotice.isVisible())) {
+                return;
+            }
+        }
+
+        throw new Error(
+            'Could not open Signup / Login because the application returned its queue-full page after 3 attempts.'
+        );
     }
 
     // Utilization: return whether the homepage's main image is currently visible.

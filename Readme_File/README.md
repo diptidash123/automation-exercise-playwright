@@ -270,6 +270,15 @@ AutomationExercise – https://automationexercise.com/
 
 This is an independent learning and portfolio project developed to demonstrate practical Playwright UI and API automation skills.
 
+## Verify your project locally
+## Run these commands in order:
+npm ci
+npx playwright install chromium
+npm run typecheck
+npm run test:ui
+npm run test:api
+npm run report
+
 ## Author
 
 QA Automation Engineer | Playwright | TypeScript | Selenium | API Testing

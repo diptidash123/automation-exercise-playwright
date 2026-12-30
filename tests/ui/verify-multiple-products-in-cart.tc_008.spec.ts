@@ -72,21 +72,20 @@ test.describe('Automation Exercise - Multiple Products in Cart', () => {
         // Confirm the authenticated state using the AccountPage's reusable user-name locator.
         await expect(accountPage.loggedInUser(name)).toBeVisible();
 
-        // Step 6: Make the test repeatable by removing any previous copies of the products under test.
-        // cartPage.productRow() scopes each delete action to a row matching that product.
-        logStep('Cleaning up existing cart products');
+        // The demo account's cart persists between runs. Record the starting quantities so this test
+        // can verify the exact increase without relying on asynchronous cart deletion.
+        logStep('Recording existing cart quantities');
         await cartPage.openCart();
 
         const testProducts = ['Blue Top', 'Men Tshirt'];
-
-        // Remove all matching rows, if present, so the later count assertions start from a clean cart.
+        const initialQuantities: Record<string, number> = {};
         for (const productName of testProducts) {
-            const existingRows = cartPage.productRow(productName);
-            while (await existingRows.count() > 0) {
-                const existingRow = existingRows.first();
-                await existingRow.locator('.cart_quantity_delete').click();
-                await expect(existingRow).toHaveCount(0);
-            }
+            const productRows = cartPage.productRow(productName);
+            const rowCount = await productRows.count();
+            expect(rowCount).toBeLessThanOrEqual(1);
+            initialQuantities[productName] = rowCount === 1
+                ? await cartPage.getProductQuantity(productName)
+                : 0;
         }
 
         // Step 7: Use the ProductsMultiple page object to navigate to the products listing.
@@ -108,23 +107,23 @@ test.describe('Automation Exercise - Multiple Products in Cart', () => {
         await cartPage.openCart();
         await expect(cartPage.shoppingCartHeading).toBeVisible();
 
-        // Step 11: Locate the Blue Top row and verify there is exactly one item with the expected price and quantity.
+        // Step 11: Verify Blue Top is represented by one cart row with the expected price and an increment of one.
         logStep('Verifying Blue Top cart details');
         const blueTopRow = cartPage.productRow('Blue Top');
         await expect(blueTopRow).toHaveCount(1);
         await expect(blueTopRow).toContainText('Rs. 500');
         await expect(
             blueTopRow.locator('.cart_quantity button')
-        ).toHaveText('1');
+        ).toHaveText(String(initialQuantities['Blue Top'] + 1));
 
-        // Step 12: Apply the same cart checks to Men Tshirt.
+        // Step 12: Verify Men Tshirt's price and that its quantity also increased by exactly one.
         logStep('Verifying Men Tshirt cart details');
         const menTshirtRow = cartPage.productRow('Men Tshirt');
         await expect(menTshirtRow).toHaveCount(1);
         await expect(menTshirtRow).toContainText('Rs. 400');
         await expect(
             menTshirtRow.locator('.cart_quantity button')
-        ).toHaveText('1');
+        ).toHaveText(String(initialQuantities['Men Tshirt'] + 1));
 
         // Final utility log indicates all cart assertions passed.
         logStep('Multiple products cart verification completed successfully');
