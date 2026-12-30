@@ -1,15 +1,11 @@
-
-pipeline 
-{
+pipeline {
     agent any
 
-    tools 
-    {
+    tools {
         nodejs 'NodeJS'
     }
 
-    stages
-     {
+    stages {
 
         stage('Checkout') {
             steps {
@@ -37,30 +33,54 @@ pipeline
     }
 
     post {
-    always {
-        emailext(
-            to: 'diptiranjandasdipti@gmail.com',
-            subject: "Playwright Test ${currentBuild.currentResult} - Build #${env.BUILD_NUMBER}",
-            mimeType: 'text/html',
-            body: """
-                <h2>Playwright Automation Results</h2>
+        always {
 
-                <p><b>Project:</b> AutomationExercise</p>
+            // Publish JUnit Test Results
+            junit(
+                testResults: 'test-results/results.xml',
+                allowEmptyResults: true
+            )
 
-                <p><b>Build Number:</b>
-                ${env.BUILD_NUMBER}</p>
+            // Archive Playwright Reports and Test Results
+            archiveArtifacts(
+                artifacts: 'playwright-report/**, test-results/**',
+                allowEmptyArchive: true
+            )
 
-                <p><b>Status:</b>
-                ${currentBuild.currentResult}</p>
+            // Publish Playwright HTML Report
+            publishHTML(target: [
+                reportDir: 'playwright-report',
+                reportFiles: 'index.html',
+                reportName: 'Playwright HTML Report',
+                keepAll: true,
+                alwaysLinkToLastBuild: true,
+                allowMissing: true
+            ])
 
-                <p><b>Build URL:</b>
-                <a href="${env.BUILD_URL}">
-                View Jenkins Build</a></p>
+            // Send Email Notification
+            emailext(
+                to: 'diptiranjandasdipti@gmail.com',
+                subject: "Playwright Test ${currentBuild.currentResult} - Build #${env.BUILD_NUMBER}",
+                mimeType: 'text/html',
+                body: """
+                    <h2>Playwright Automation Results</h2>
 
-                <p>Check Jenkins for the detailed
-                Playwright execution report.</p>
-            """
-        )
+                    <p><b>Project:</b> E-commerce AutomationExercise Framework</p>
+
+                    <p><b>Build Number:</b>
+                    ${env.BUILD_NUMBER}</p>
+
+                    <p><b>Status:</b>
+                    ${currentBuild.currentResult}</p>
+
+                    <p><b>Build URL:</b>
+                    <a href="${env.BUILD_URL}">
+                    View Jenkins Build</a></p>
+
+                    <p>Check Jenkins for the detailed
+                    Playwright execution report.</p>
+                """
+            )
+        }
     }
-}
 }
