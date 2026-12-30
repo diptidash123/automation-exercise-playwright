@@ -37,25 +37,30 @@ pipeline
     }
 
     post {
-        always {
-            junit(
-                testResults: 'test-results/results.xml',
-                allowEmptyResults: true
-            )
+    always {
+        emailext(
+            to: 'diptiranjandasdipti@gmail.com',
+            subject: "Playwright Test ${currentBuild.currentResult} - Build #${env.BUILD_NUMBER}",
+            mimeType: 'text/html',
+            body: """
+                <h2>Playwright Automation Results</h2>
 
-            archiveArtifacts(
-                artifacts: 'playwright-report/**, test-results/**',
-                allowEmptyArchive: true
-            )
+                <p><b>Project:</b> AutomationExercise</p>
 
-            publishHTML(target: [
-                reportDir: 'playwright-report',
-                reportFiles: 'index.html',
-                reportName: 'Playwright HTML Report',
-                keepAll: true,
-                alwaysLinkToLastBuild: true,
-                allowMissing: true
-            ])
-        }
+                <p><b>Build Number:</b>
+                ${env.BUILD_NUMBER}</p>
+
+                <p><b>Status:</b>
+                ${currentBuild.currentResult}</p>
+
+                <p><b>Build URL:</b>
+                <a href="${env.BUILD_URL}">
+                View Jenkins Build</a></p>
+
+                <p>Check Jenkins for the detailed
+                Playwright execution report.</p>
+            """
+        )
     }
+}
 }
